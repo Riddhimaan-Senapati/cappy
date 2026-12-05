@@ -16,7 +16,7 @@
     "e2e:gate": "bun scripts/e2e/gate.ts",
     "e2e:injection": "bun scripts/e2e/injection.ts",
     "e2e:replay": "bun scripts/e2e/replay.ts",
-    "setup:vendor": "node scripts/setup-vendor.mjs",
+    "setup:vendor": "bun scripts/setup-vendor.mjs",
     "a11y": "bun scripts/a11y/audit.ts"
   },
   "dependencies": {
