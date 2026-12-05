@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { logViewer } from "./log-viewer.js";
 import { withLogRun } from "./llm-logs.js";
 import express from "express";

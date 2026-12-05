@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,6 @@ for (const [file, url] of Object.entries(MODELS)) {
   console.log(`Downloading ${file}...`);
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Download failed for ${file}: ${response.status}`);
-  writeFileSync(target, Buffer.from(await response.arrayBuffer()));
+  await Bun.write(target, response);
 }
 console.log("Camera assets ready.");
