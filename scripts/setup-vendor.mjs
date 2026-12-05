@@ -18,6 +18,7 @@ for (const [file, url] of Object.entries(MODELS)) {
   console.log(`Downloading ${file}...`);
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Download failed for ${file}: ${response.status}`);
-  await Bun.write(target, response);
+  // Buffer first: streaming a Response straight into Bun.write hung on Linux CI.
+  await Bun.write(target, await response.arrayBuffer());
 }
 console.log("Camera assets ready.");
