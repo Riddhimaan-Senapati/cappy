@@ -1,5 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { AsyncLocalStorage } from "node:async_hooks";
+// Use the runtime's own TransformStream: happy-dom's global registrator (used by some tests)
+// replaces the global one, and piping a native Response body into it throws under `bun test`.
+import { TransformStream as NativeTransformStream } from "node:stream/web";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { stringify } from "yaml";
@@ -7,6 +10,8 @@ import { stringify } from "yaml";
 const directory = fileURLToPath(new URL("../llm_logs/", import.meta.url));
 export const loggingEnabled = () => (process.env.log_llm_requests ?? process.env.log_llm_request ?? process.env.LOG_LLM_REQUESTS) === "true";
 const run = new AsyncLocalStorage<string>();
+// Same class at runtime; the cast only bridges node:stream/web's types to the DOM stream types.
+const RuntimeTransformStream = NativeTransformStream as unknown as typeof globalThis.TransformStream;
 export const withLogRun = <T>(id: string, task: () => T): T => run.run(id, task);
 
 async function preserveImages(value: any): Promise<any> {
@@ -102,7 +107,7 @@ export const llmFetch: typeof globalThis.fetch = async (input, init) => {
   }
   let text = "";
   const decoder = new TextDecoder();
-  const stream = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+  const stream = response.body.pipeThrough(new RuntimeTransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       text += decoder.decode(chunk, { stream: true });
       controller.enqueue(chunk);
