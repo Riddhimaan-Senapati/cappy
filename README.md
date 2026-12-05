@@ -87,7 +87,7 @@ That fetches [skills/install-cappy/SKILL.md](skills/install-cappy/SKILL.md), whi
 If the agent loads skills from the skills library, install the same skill with:
 
 ```
-npx skills add Riddhimaan-Senapati/cappy
+bunx skills add Riddhimaan-Senapati/cappy
 ```
 
 [`skills.sh.json`](skills.sh.json) groups that skill on the skills.sh page.
